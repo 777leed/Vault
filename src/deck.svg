@@ -1,0 +1,52 @@
+<svg style="overflow:visible" xmlns="http://www.w3.org/2000/svg" viewBox="150 96 780 648" >
+<title>Vault turntable</title>
+<defs>
+<linearGradient id="deck" x2=".7" y2="1"><stop stop-color="#f6f5f2"/><stop offset="1" stop-color="#d0cfcd"/></linearGradient>
+<linearGradient id="steel"><stop stop-color="#555558"/><stop offset=".27" stop-color="#fff"/><stop offset=".55" stop-color="#ccc"/><stop offset="1" stop-color="#57575a"/></linearGradient>
+<clipPath id="disc"><circle r="241"/></clipPath>
+<filter id="shadow" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dy="12" stdDeviation="12" flood-opacity=".19"/></filter>
+<filter id="lift" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="3" dy="5" stdDeviation="3" flood-opacity=".4"/></filter>
+<radialGradient id="rim">
+<stop offset=".3" stop-opacity=".26"/><stop offset=".36" stop-opacity="0"/><stop offset=".93" stop-opacity=".04"/><stop offset=".985" stop-opacity=".42"/><stop offset="1" stop-opacity=".85"/>
+</radialGradient>
+<mask id="playingSurface" maskUnits="userSpaceOnUse" x="-242" y="-242" width="484" height="484"><circle r="241" fill="white"/><circle r="73"/></mask>
+</defs>
+
+<rect x="190" y="132" width="700" height="580" rx="28" fill="#898887" filter="url(#shadow)"/>
+<rect x="190" y="128" width="700" height="580" rx="28" fill="url(#deck)" stroke="#bbb"/>
+<g transform="translate(481 420)">
+<circle r="267" fill="#242427" filter="url(#lift)"/>
+<circle r="260" fill="#151518" stroke="url(#steel)" stroke-width="5"/>
+<circle r="249" fill="#101013" stroke="#414146" stroke-width="1.5"/>
+<g id="press">
+<g id="record"><g clip-path="url(#disc)">
+<image id="album-cover" x="-241" y="-241" width="482" height="482" preserveAspectRatio="xMidYMid slice" href="data:,"/></g>
+<circle r="239" fill="none" stroke="#111" stroke-width="4"/>
+<circle r="72" fill="#141318"/><circle r="66" fill="none" stroke="#454347"/>
+<g color="#fff" shape-rendering="geometricPrecision">
+<g transform="translate(0 -32) scale(.75)"><path id="waveMark" d="M-43 0H-35 Q-32 0 -30 -4 C-25 -14 -23 9 -18 9 C-12 9 -13 -18 -7 -18 C0 -18 -2 17 5 17 C11 17 11 -10 17 -10 C22 -10 22 6 27 6 Q30 6 32 2 Q33 0 37 0 H43" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(0 34) scale(.75)" aria-label="Side A"><path id="sideA" fill="currentColor" fill-rule="evenodd" d="M-19 19 -3.4 -19 H3.4 L19 19 H12 L8.4 9.6 H-8.4 L-12 19 Z M-6.2 4 H6.2 L0 -11.8 Z"/></g>
+</g>
+</g><g pointer-events="none" mask="url(#playingSurface)">
+<circle r="241" fill="url(#rim)"/>
+<g fill="none" stroke="#070711" stroke-width="1.55" stroke-opacity=".135"><circle r="81"/><circle r="86"/><circle r="91"/><circle r="96"/><circle r="101"/><circle r="106"/><circle r="111"/><circle r="121"/><circle r="126"/><circle r="131"/><circle r="136"/><circle r="141"/><circle r="146"/><circle r="151"/><circle r="161"/><circle r="166"/><circle r="171"/><circle r="176"/><circle r="181"/><circle r="186"/><circle r="191"/><circle r="201"/><circle r="206"/><circle r="211"/><circle r="216"/><circle r="221"/><circle r="226"/><circle r="231"/><circle r="236"/></g>
+<g fill="none" stroke="white" stroke-opacity=".13" stroke-width="1.2"><circle r="78"/><circle r="115"/><circle r="155"/><circle r="195"/><circle r="233"/></g>
+<image id="light" x="-241" y="-241" width="482" height="482"/>
+</g></g><circle r="9"/><circle r="7" fill="url(#steel)"/>
+</g>
+<g fill="#232326" filter="url(#lift)">
+<circle cx="799" cy="259" r="56"/><circle cx="799" cy="259" r="48" stroke="#888" stroke-width="2"/>
+<g transform="translate(799 259)"><g id="arm">
+<rect x="-10" y="-91" width="20" height="100" fill="url(#steel)"/>
+<rect x="-26" y="-99" width="52" height="41" rx="5"/>
+<rect x="-26" y="-90" width="52" height="18" fill="url(#steel)"/>
+<path d="M0 0V221Q0 241 -15 253L-56 289" stroke="#505053" stroke-width="17" fill="none"/>
+<path d="M0 0V221Q0 241 -15 253L-56 289" stroke="url(#steel)" stroke-width="14" fill="none"/>
+<path d="M-3 0V221Q-3 240 -17 251L-58 287" stroke="#eee" stroke-width="4" fill="none"/>
+<circle r="31" stroke="url(#steel)" stroke-width="7"/><circle r="12" fill="url(#steel)"/>
+<g transform="translate(-52 286) rotate(49)"><rect x="-13" y="-12" width="26" height="61" rx="4"/><rect x="-13" y="40" width="26" height="10" fill="var(--tone)" stroke="#fff" stroke-width="2"/><path d="M12 15H42" stroke="#222" stroke-width="6"/><circle cy="3" r="3" fill="#aaa"/><circle cy="23" r="3" fill="#aaa"/></g></g>
+</g><g id="volume" role="slider" aria-label="Volume" tabindex="0" aria-valuemin="0" aria-valuemax="100"><title>Drag up or down to adjust volume</title><circle cx="813" cy="627" r="33" stroke="#aaa" stroke-width="3"/><path id="needle" d="M813 600V614" stroke="white" stroke-width="3"/>
+</g><rect id="switcher" role="button" tabindex="0" x="221" y="621" width="59" height="56" rx="8"/><path id="glyph" d="M240 641V658L253 649Z M259 641V658" fill="white" stroke="white" stroke-width="2"/>
+</g>
+<circle id="lamp" cx="813" cy="578" r="5" fill="#fff"/>
+</svg>

@@ -1,0 +1,33 @@
+{
+  "name": "vault",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 48731 --strictPort",
+    "tauri": "tauri",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "dexie": "^4.4.7",
+    "gsap": "^3.15.1",
+    "music-metadata": "^13.6.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "private": true
+}

@@ -1,0 +1,32 @@
+.deck {
+  position: relative;
+  touch-action: manipulation;
+}
+.title {
+  border: 0;
+  height: auto;
+  background: none;
+  cursor: pointer;
+}
+.title:hover {
+  background: none;
+  color: var(--accent);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stop {
+  position: absolute;
+  pointer-events: none;
+  scroll-snap-align: start;
+  width: 1px;
+  height: 1px;
+  left: 0;
+}
+@media (max-width: 420px) {
+  .tools {
+    gap: 1px;
+  }
+}
