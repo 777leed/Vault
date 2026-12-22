@@ -9,7 +9,7 @@ import {
   type Track,
 } from "./storage";
 import {
-  decodeImage,
+  discArtwork,
   mountDisc,
   snapDisc,
   replaceCover,
@@ -21,6 +21,7 @@ type State = {
   current?: Track;
   loading: boolean;
   playing: boolean;
+  loop: boolean;
   volume: number;
   query: string;
   favorites: boolean;
@@ -32,6 +33,7 @@ export const useVault = create<State>(() => ({
   tracks: [],
   loading: true,
   playing: false,
+  loop: false,
   query: "",
   volume: 75,
   favorites: false,
@@ -63,6 +65,11 @@ player.onplaying = () => set({ playing: true });
 player.onpause = player.onended = () => set({ playing: false });
 player.onerror = () => notify("This audio format could not be played");
 let request = 0;
+export function toggleLoop() {
+  const loop = !get().loop;
+  player.loop = loop;
+  set({ loop });
+}
 export async function toggle() {
   if (!get().current) {
     document.getElementById("song")?.click();
@@ -90,14 +97,15 @@ export async function choose(
   try {
     const [file] = await Promise.all([
       readFile(t),
-      decodeImage(t.cover || t.thumb),
+      discArtwork(t.cover || t.thumb),
     ]);
     if (request !== token) return;
     player.pause();
     URL.revokeObjectURL(player.src);
     player.src = URL.createObjectURL(file);
     set({ current: t, playing: false });
-    mountDisc(t, drop, start);
+    await mountDisc(t, drop, start);
+    if (request !== token) return;
     if (start) await toggle();
   } catch {
     notify("Could not open the audio file");
@@ -165,7 +173,7 @@ export async function save(
 export async function discard(t: Track) {
   await removeTrack(t);
   ++request;
-  snapDisc(t);
+  await snapDisc(t);
   const tracks = get().tracks.filter((r) => r.id !== t.id);
   set({ tracks, editing: undefined });
   if (get().current?.id === t.id) {
@@ -175,7 +183,7 @@ export async function discard(t: Track) {
     player.load();
     set({ current: undefined, playing: false });
     if (tracks.length) await choose(tracks[0], false);
-    else mountDisc(undefined, undefined, false);
+    else await mountDisc(undefined, undefined, false);
   }
   notify("Removed from Vault");
 }

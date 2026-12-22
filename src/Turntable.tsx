@@ -1,13 +1,13 @@
 import { adjustVolume } from "./audio";
-import { memo, useEffect, useState, type CSSProperties } from "react";
+import { memo, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import svg from "./deck.svg?raw";
-import { get, set, player, toggle, notify, useVault } from "./store";
+import { get, set, player, toggle, toggleLoop, notify, useVault } from "./store";
 import { surface } from "./motion";
 import styles from "./Vault.module.css";
 const artwork = { __html: svg };
 export const Turntable = memo(function Turntable() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = (id: string) => document.getElementById(id)!;
     const arm = node("arm"),
       knob = node("volume"),
@@ -93,6 +93,7 @@ function time(n: number) {
 }
 export function Timeline({ move }: { move: (n: number) => void }) {
   const [[pos, d], update] = useState([0, 0]);
+  const loop = useVault((s) => s.loop);
   useEffect(() => {
     const sync = () =>
       update([
@@ -135,6 +136,25 @@ export function Timeline({ move }: { move: (n: number) => void }) {
       <button className="icon" aria-label="Next record" onClick={() => move(1)}>
         <svg viewBox="0 0 16 16">
           <path d="M12 2h2v12h-2zM2 2l9 6-9 6Z" />
+        </svg>
+      </button>
+      <button
+        className="icon"
+        title="Loop track"
+        aria-label="Loop track"
+        aria-pressed={loop}
+        onClick={toggleLoop}
+      >
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H12m0 0L9.8 1.8M12 4 9.8 6.2" />
+          <path d="M13 9.5A2.5 2.5 0 0 1 10.5 12H4m0 0 2.2 2.2M4 12l2.2-2.2" />
         </svg>
       </button>
     </div>

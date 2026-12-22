@@ -191,10 +191,12 @@ function ink(rgb: number[]) {
     for (let i = 0; i < 3; i++) c[i] = Math.floor(c[i] * 0.94);
   return "rgb(" + c.join(",") + ")";
 }
+let accentToken = "";
 function accent(src: string) {
+  const token = (accentToken = src);
   const img = new Image();
   img.onload = () => {
-    if ($("album-cover").getAttribute("href") !== src) return;
+    if (accentToken !== token) return;
     const ctx = document.createElement("canvas").getContext("2d")!;
     ctx.drawImage(img, 0, 0, 32, 32);
     const pixels = ctx.getImageData(0, 0, 32, 32).data,
@@ -222,6 +224,56 @@ function accent(src: string) {
     );
   };
   img.src = src;
+}
+// Album covers are pre-rendered as circular bitmaps so a square image can
+// never flash outside the platter while SVG masks/clip paths rasterize.
+const discs = new Map<string, string>();
+const pendingDiscs = new Map<string, Promise<string>>();
+export function discArtwork(src: string) {
+  const ready = discs.get(src);
+  if (ready) return Promise.resolve(ready);
+  const pending = pendingDiscs.get(src);
+  if (pending) return pending;
+  const task = new Promise<string>((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const size = 640,
+          edge = Math.min(image.naturalWidth, image.naturalHeight) || size,
+          canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext("2d")!;
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(
+          image,
+          (image.naturalWidth - edge) / 2,
+          (image.naturalHeight - edge) / 2,
+          edge,
+          edge,
+          0,
+          0,
+          size,
+          size,
+        );
+        resolve(canvas.toDataURL("image/png"));
+      } catch {
+        resolve(src);
+      }
+    };
+    image.onerror = () => resolve(src);
+    image.src = src;
+  }).then((url) => {
+    discs.set(src, url);
+    pendingDiscs.delete(src);
+    return url;
+  });
+  pendingDiscs.set(src, task);
+  return task;
+}
+export function discSrc(src: string) {
+  return discs.get(src) || src;
 }
 export function disc() {
   const p = ($("press").parentNode as SVGGElement).getScreenCTM()!,
@@ -289,8 +341,9 @@ async function spiral(
     overlay = null;
   } else art.remove();
 }
-export function snapDisc(record: Track) {
+export async function snapDisc(record: Track) {
   if (quiet.matches || !Element.prototype.animate) return;
+  const cover = await discArtwork(record.cover);
   const onDeck = active?.id === record.id;
   const deck = disc();
   const src = onDeck
@@ -314,7 +367,7 @@ export function snapDisc(record: Track) {
   const lift = onDeck ? 160 : 340;
   const ns = "http://www.w3.org/2000/svg";
   const clone = $("press").cloneNode(true) as SVGGElement;
-  clone.querySelector("#album-cover")!.setAttribute("href", record.cover);
+  clone.querySelector("#album-cover")!.setAttribute("href", cover);
   const rotor = clone.querySelector<SVGGElement>("#record")!;
   rotor.style.transform = onDeck
     ? getComputedStyle($("record")).transform
@@ -452,21 +505,32 @@ export function decodeImage(src: string) {
   image.src = src;
   return image.decode().catch(() => {});
 }
-export function mountDisc(track?: Track, drop?: Origin, animate = true) {
+let mountToken = 0;
+export async function mountDisc(
+  track?: Track,
+  drop?: Origin,
+  animate = true,
+) {
+  const token = ++mountToken;
   resetMotion();
+  const raw = track?.cover || artwork("Vault");
+  const src = await discArtwork(raw);
+  if (token !== mountToken) return;
+  $("album-cover").setAttribute("href", src);
+  accent(raw);
+  await decodeImage(src);
+  if (token !== mountToken) return;
   if (track && animate) insertRecord(track, drop);
   active = track;
-  const src = track?.cover || artwork("Vault");
-  $("album-cover").setAttribute("href", src);
-  accent(src);
-  return decodeImage(src);
 }
 export async function replaceCover(track: Track, x?: number, y?: number) {
   if (active?.id !== track.id) return;
+  const src = await discArtwork(track.cover);
+  if (active?.id !== track.id) return;
   active = track;
-  await spiral(track.cover, x, y, track);
+  await spiral(src, x, y, track);
   if (active === track) {
-    $("album-cover").setAttribute("href", track.cover);
+    $("album-cover").setAttribute("href", src);
     accent(track.cover);
   }
 }

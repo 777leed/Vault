@@ -20,14 +20,14 @@
 <circle r="249" fill="#101013" stroke="#414146" stroke-width="1.5"/>
 <g id="press">
 <g id="record"><g clip-path="url(#disc)">
-<image id="album-cover" x="-241" y="-241" width="482" height="482" preserveAspectRatio="xMidYMid slice" href="data:,"/></g>
+<image id="album-cover" x="-241" y="-241" width="482" height="482" preserveAspectRatio="xMidYMid slice" clip-path="url(#disc)" href="data:,"/></g>
 <circle r="239" fill="none" stroke="#111" stroke-width="4"/>
 <circle r="72" fill="#141318"/><circle r="66" fill="none" stroke="#454347"/>
 <g color="#fff" shape-rendering="geometricPrecision">
 <g transform="translate(0 -32) scale(.75)"><path id="waveMark" d="M-43 0H-35 Q-32 0 -30 -4 C-25 -14 -23 9 -18 9 C-12 9 -13 -18 -7 -18 C0 -18 -2 17 5 17 C11 17 11 -10 17 -10 C22 -10 22 6 27 6 Q30 6 32 2 Q33 0 37 0 H43" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g transform="translate(0 34) scale(.75)" aria-label="Side A"><path id="sideA" fill="currentColor" fill-rule="evenodd" d="M-19 19 -3.4 -19 H3.4 L19 19 H12 L8.4 9.6 H-8.4 L-12 19 Z M-6.2 4 H6.2 L0 -11.8 Z"/></g>
 </g>
-</g><g pointer-events="none" mask="url(#playingSurface)">
+</g><g pointer-events="none" mask="url(#playingSurface)" clip-path="url(#disc)">
 <circle r="241" fill="url(#rim)"/>
 <g fill="none" stroke="#070711" stroke-width="1.55" stroke-opacity=".135"><circle r="81"/><circle r="86"/><circle r="91"/><circle r="96"/><circle r="101"/><circle r="106"/><circle r="111"/><circle r="121"/><circle r="126"/><circle r="131"/><circle r="136"/><circle r="141"/><circle r="146"/><circle r="151"/><circle r="161"/><circle r="166"/><circle r="171"/><circle r="176"/><circle r="181"/><circle r="186"/><circle r="191"/><circle r="201"/><circle r="206"/><circle r="211"/><circle r="216"/><circle r="221"/><circle r="226"/><circle r="231"/><circle r="236"/></g>
 <g fill="none" stroke="white" stroke-opacity=".13" stroke-width="1.2"><circle r="78"/><circle r="115"/><circle r="155"/><circle r="195"/><circle r="233"/></g>
