@@ -8,7 +8,12 @@ import {
   updateTrack,
   type Track,
 } from "./storage";
-import { mountDisc, snapDisc, replaceCover } from "./motion";
+import {
+  decodeImage,
+  mountDisc,
+  snapDisc,
+  replaceCover,
+} from "./motion";
 import { player, unlockAudio } from "./audio";
 export { player };
 type State = {
@@ -83,7 +88,10 @@ export async function choose(
   const token = ++request;
   if (get().current?.id === t.id) return start ? toggle() : undefined;
   try {
-    const file = await readFile(t);
+    const [file] = await Promise.all([
+      readFile(t),
+      decodeImage(t.cover || t.thumb),
+    ]);
     if (request !== token) return;
     player.pause();
     URL.revokeObjectURL(player.src);
@@ -102,10 +110,12 @@ export function init() {
       const tracks = await loadLibrary();
       set({ tracks });
       if (tracks.length) await choose(tracks[0], false);
-      else mountDisc(undefined, undefined, false);
+      else await mountDisc(undefined, undefined, false);
     } catch {
       notify("Storage unavailable. Check browser permissions.");
     } finally {
+      // Let the first painted frame include the already-decoded artwork.
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
       set({ loading: false });
     }
   })());

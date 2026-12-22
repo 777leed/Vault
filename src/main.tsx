@@ -136,6 +136,13 @@ function App() {
   const details = () => (t ? set({ editing: t }) : song.current?.click());
   return (
     <>
+      {loading && (
+        <div id="boot">
+          <div id="loading" role="status" aria-live="polite">
+            Loading tracks…
+          </div>
+        </div>
+      )}
       <header>
         <b>Vault</b>
         <div className={styles.tools}>
@@ -256,23 +263,17 @@ function App() {
           }}
         />
         <div id="caption">
-          {loading ? (
-            <div id="loading" role="status">
-              Loading tracks…
-            </div>
-          ) : (
-            <button
-              className={styles.title}
-              id="track"
-              onClick={details}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                details();
-              }}
-            >
-              {t?.name || "Drop audio anywhere to add records"}
-            </button>
-          )}
+          <button
+            className={styles.title}
+            id="track"
+            onClick={details}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              details();
+            }}
+          >
+            {t?.name || "Drop audio anywhere to add records"}
+          </button>
           {t && (
             <button
               className="icon"

@@ -445,6 +445,13 @@ export function snapDisc(record: Track) {
     );
 }
 
+/** Resolve once the browser has decoded the image, so it paints on the first frame. */
+export function decodeImage(src: string) {
+  if (!src || src === "data:,") return Promise.resolve();
+  const image = new Image();
+  image.src = src;
+  return image.decode().catch(() => {});
+}
 export function mountDisc(track?: Track, drop?: Origin, animate = true) {
   resetMotion();
   if (track && animate) insertRecord(track, drop);
@@ -452,6 +459,7 @@ export function mountDisc(track?: Track, drop?: Origin, animate = true) {
   const src = track?.cover || artwork("Vault");
   $("album-cover").setAttribute("href", src);
   accent(src);
+  return decodeImage(src);
 }
 export async function replaceCover(track: Track, x?: number, y?: number) {
   if (active?.id !== track.id) return;

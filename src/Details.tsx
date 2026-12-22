@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { type Track, readFile } from "./storage";
 import { discard, save, set, useVault } from "./store";
@@ -12,18 +12,35 @@ export function Details({ track: t }: { track: Track }) {
     (s) => s.tracks.length - s.tracks.findIndex((r) => r.id === t.id),
   );
   const close = () => set({ editing: undefined });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = dialog.current!;
     node.showModal();
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-      gsap.from(node, {
-        rotationY: -78,
-        opacity: 0,
-        transformPerspective: 900,
-        duration: 0.32,
-        ease: "power2.out",
-      });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return () => node.close();
+    }
+    // Promote the card before it is shown and start from the edge so the
+    // first painted frame is already the beginning of the flip.
+    gsap.set(node, {
+      rotationY: -78,
+      opacity: 0,
+      transformPerspective: 900,
+      transformOrigin: "50% 50%",
+      force3D: true,
+      willChange: "transform, opacity",
+    });
+    const flip = gsap.to(node, {
+      rotationY: 0,
+      opacity: 1,
+      duration: 0.36,
+      ease: "power3.out",
+      force3D: true,
+      onComplete: () =>
+        gsap.set(node, {
+          clearProps: "transform,opacity,willChange,transformPerspective",
+        }),
+    });
     return () => {
+      flip.kill();
       gsap.killTweensOf(node);
       node.close();
     };
