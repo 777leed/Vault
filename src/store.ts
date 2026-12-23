@@ -156,6 +156,44 @@ export function ingest(files: File[]) {
   });
   return queue;
 }
+export function ingestFolder(files: File[]) {
+  queue = queue.then(async () => {
+    await init();
+    const total = files.length;
+    if (!total) {
+      notify("No audio tracks found in that folder");
+      return;
+    }
+    let added = 0,
+      duplicates = 0,
+      failed = 0;
+    for (let i = 0; i < total; i++) {
+      if (i === 0 || i % 10 === 0) notify(`Importing ${i + 1} of ${total}…`);
+      try {
+        const t = await importFile(files[i]);
+        if (!t) {
+          duplicates++;
+          continue;
+        }
+        added++;
+        set((s) => ({ tracks: [t, ...s.tracks], favorites: false, query: "" }));
+        if (!get().current) await choose(t, false);
+      } catch {
+        failed++;
+      }
+    }
+    if (added) document.getElementById("vault")?.scrollTo(0, 0);
+    const summary = added
+      ? `Added ${added} track${added === 1 ? "" : "s"}`
+      : "No new tracks added";
+    const notes = [
+      duplicates && `${duplicates} duplicate${duplicates === 1 ? "" : "s"} skipped`,
+      failed && `${failed} failed`,
+    ].filter(Boolean);
+    notify(notes.length ? `${summary} · ${notes.join(" · ")}` : summary);
+  });
+  return queue;
+}
 export async function save(
   t: Track,
   patch: Partial<Track>,

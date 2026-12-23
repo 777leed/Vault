@@ -4,6 +4,7 @@ import {
   choose,
   get,
   ingest,
+  ingestFolder,
   init,
   notify,
   player,
@@ -13,6 +14,7 @@ import {
   toggle,
   useVault,
 } from "./store";
+import { filesFromInput, pickFolder } from "./folder";
 import { Details } from "./Details";
 import { Timeline, Turntable } from "./Turntable";
 import { RecordStack, drag, step } from "./RecordStack";
@@ -46,11 +48,16 @@ function App() {
     [tracks, query, favorites],
   );
   const song = useRef<HTMLInputElement>(null),
+    folder = useRef<HTMLInputElement>(null),
     search = useRef<HTMLInputElement>(null);
   useEffect(() => {
     document.body.classList.toggle("listening", listening);
   }, [listening]);
   useEffect(() => {
+    if (folder.current)
+      (
+        folder.current as HTMLInputElement & { webkitdirectory: boolean }
+      ).webkitdirectory = true;
     init();
     function over(e: DragEvent) {
       e.preventDefault();
@@ -134,6 +141,16 @@ function App() {
     document.getElementById("vault")!.scrollTop = next * step;
   }
   const details = () => (t ? set({ editing: t }) : song.current?.click());
+  async function openFolder() {
+    try {
+      const files = await pickFolder(() => notify("Scanning folder…"));
+      if (files) ingestFolder(files);
+      else folder.current?.click();
+    } catch (error) {
+      if ((error as DOMException)?.name !== "AbortError")
+        notify("Could not open that folder");
+    }
+  }
   return (
     <>
       {loading && (
@@ -159,6 +176,24 @@ function App() {
               strokeWidth="1.7"
             >
               <path d="M3 10h14M10 3v14" />
+            </svg>
+          </button>
+          <button
+            className="icon"
+            title="Import folder"
+            aria-label="Import folder"
+            onClick={openFolder}
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l1.6 2H16a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5Z" />
+              <path d="M10 8.7v4.6M7.7 11h4.6" />
             </svg>
           </button>
           <button
@@ -249,6 +284,17 @@ function App() {
           multiple
           onChange={(e) => {
             ingest(Array.from(e.target.files || []));
+            e.target.value = "";
+          }}
+        />
+        <input
+          hidden
+          id="folder"
+          type="file"
+          ref={folder}
+          multiple
+          onChange={(e) => {
+            ingestFolder(filesFromInput(e.target.files));
             e.target.value = "";
           }}
         />
