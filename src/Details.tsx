@@ -71,9 +71,15 @@ export function Details({ track: t }: { track: Track }) {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           const field = (k: string) => String(data.get(k) || "").trim();
+          const name = field("name");
+          if (!name) {
+            fail("Title cannot be empty");
+            return;
+          }
           lock(true);
           try {
             await save(t, {
+              name,
               tempo: field("tempo"),
               keyName: field("keyName"),
               tags: field("tags"),
@@ -112,6 +118,16 @@ export function Details({ track: t }: { track: Track }) {
           Added {new Date(t.time).toLocaleDateString()} ·{" "}
           {(t.size / 1048576).toFixed(1)} MB
         </small>
+        <label>
+          Title
+          <input
+            name="name"
+            defaultValue={t.name}
+            maxLength={120}
+            required
+            autoComplete="off"
+          />
+        </label>
         <div className="row">
           <label>
             BPM

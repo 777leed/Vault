@@ -310,13 +310,14 @@ async function spiral(
     radius = Math.min(218, Math.hypot(point.x, point.y));
   const phase = Math.atan2(m.b, m.a);
   const turn = phase < 0 ? phase + Math.PI * 2 : phase;
+  const arc = document.body.classList.contains("on") ? 5.2 : 8.4;
   const frames = Array.from({ length: 81 }, (_, i) => {
     const t = i / 80,
       u = t * t * (3 - 2 * t),
-      q = 1 - (1 - t) ** 2;
-    const theta = angle + q * 3.7,
-      dist = radius * (1 - u) + 65 * Math.sin(t * Math.PI) ** 2;
-    const size = 0.23 + 0.77 * u;
+      q = u * u * (3 - 2 * u);
+    const theta = angle + q * arc,
+      dist = radius * (1 - u);
+    const size = 0.24 + 0.76 * u;
     return {
       transform:
         "translate(" +
@@ -328,10 +329,10 @@ async function spiral(
         "rad) scale(" +
         size +
         ")",
-      opacity: Math.min(1, t * 5),
+      opacity: Math.min(1, t * 9),
     };
   });
-  const motion = art.animate(frames, { duration: 940, fill: "forwards" });
+  const motion = art.animate(frames, { duration: 860, fill: "forwards" });
   await motion.finished.catch(() => {});
   if (overlay === art && active?.id === r.id) {
     motion.cancel();

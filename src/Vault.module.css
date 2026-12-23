@@ -12,6 +12,23 @@
   background: none;
   color: var(--accent);
 }
+.title.editing {
+  width: auto;
+  min-width: 0;
+  max-width: 78%;
+  padding: 3px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  text-align: center;
+  cursor: text;
+  outline: none;
+  scrollbar-width: none;
+}
+.title.editing:hover {
+  color: #222;
+}
 .tools {
   display: flex;
   align-items: center;

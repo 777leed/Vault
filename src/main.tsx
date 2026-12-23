@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   choose,
@@ -19,7 +19,7 @@ import { Details } from "./Details";
 import { Timeline, Turntable } from "./Turntable";
 import { RecordStack, drag, step } from "./RecordStack";
 import { disc } from "./motion";
-import { coverSizes } from "./storage";
+import { coverSizes, type Track } from "./storage";
 import "./player.css";
 import styles from "./Vault.module.css";
 
@@ -31,6 +31,100 @@ async function cover(file: File, point?: { x: number; y: number }) {
   } catch {
     notify("Could not save cover");
   }
+}
+function Title({ track, onOpen }: { track?: Track; onOpen: () => void }) {
+  const [renaming, setRenaming] = useState(false);
+  const [draft, setDraft] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const cancelled = useRef(false);
+  useEffect(() => {
+    if (renaming) {
+      input.current?.focus();
+      input.current?.select();
+    }
+  }, [renaming]);
+  useEffect(() => {
+    clearTimeout(timer.current);
+    cancelled.current = true;
+    setRenaming(false);
+  }, [track?.id]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function begin() {
+    if (!track) return;
+    clearTimeout(timer.current);
+    cancelled.current = false;
+    setDraft(track.name);
+    setRenaming(true);
+  }
+  function finish() {
+    if (cancelled.current) {
+      cancelled.current = false;
+      setRenaming(false);
+      return;
+    }
+    const name = draft.trim();
+    setRenaming(false);
+    if (!track || !name || name === track.name) return;
+    save(track, { name }).catch(() => notify("Could not rename track"));
+  }
+  if (renaming && track)
+    return (
+      <input
+        ref={input}
+        id="track"
+        className={styles.title + " " + styles.editing}
+        aria-label="Record title"
+        value={draft}
+        size={Math.max(8, Math.min(48, draft.length + 1))}
+        maxLength={120}
+        autoComplete="off"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={finish}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            cancelled.current = true;
+            e.currentTarget.blur();
+          }
+        }}
+      />
+    );
+  return (
+    <button
+      className={styles.title}
+      id="track"
+      title={track ? "Double-click to rename" : undefined}
+      onClick={(e) => {
+        if (e.detail === 0) {
+          onOpen();
+          return;
+        }
+        clearTimeout(timer.current);
+        timer.current = window.setTimeout(onOpen, 220);
+      }}
+      onDoubleClick={(e) => {
+        e.preventDefault();
+        begin();
+      }}
+      onKeyDown={(e) => {
+        if (track && e.key === "F2") {
+          e.preventDefault();
+          begin();
+        }
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        clearTimeout(timer.current);
+        onOpen();
+      }}
+    >
+      {track?.name || "Drop audio anywhere to add records"}
+    </button>
+  );
 }
 function App() {
   const {
@@ -309,17 +403,7 @@ function App() {
           }}
         />
         <div id="caption">
-          <button
-            className={styles.title}
-            id="track"
-            onClick={details}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              details();
-            }}
-          >
-            {t?.name || "Drop audio anywhere to add records"}
-          </button>
+          <Title track={t} onOpen={details} />
           {t && (
             <button
               className="icon"

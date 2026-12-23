@@ -669,6 +669,10 @@ header b {
   margin: 0;
   max-width: 78%;
 }
+input#track {
+  padding: 3px 7px;
+  cursor: text;
+}
 [hidden] {
   display: none !important;
 }
